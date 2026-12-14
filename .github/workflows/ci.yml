@@ -84,9 +84,11 @@ jobs:
           cd "$RUNNER_TEMP"
           "$RUNNER_TEMP/installed/bin/python" -I -m resource_ledger "$GITHUB_WORKSPACE/examples/synthetic.csv" --output module.json
           "$RUNNER_TEMP/installed/bin/resource-ledger" "$GITHUB_WORKSPACE/examples/synthetic.csv" --output console.json
+          "$RUNNER_TEMP/installed/bin/meterfolio" "$GITHUB_WORKSPACE/examples/synthetic.csv" --output branded.json
           "$RUNNER_TEMP/installed/bin/resource-ledger" "$GITHUB_WORKSPACE/examples/synthetic.csv" --format markdown --output console.md
           diff expected.json module.json
           diff expected.json console.json
+          diff expected.json branded.json
           diff expected.md console.md
           "$RUNNER_TEMP/installed/bin/python" -I - <<'PY'
           import importlib.metadata as metadata

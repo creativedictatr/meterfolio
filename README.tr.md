@@ -1,4 +1,4 @@
-# Resource Ledger — Kaynak Tüketim Defteri
+# Meterfolio
 
 Küçük işletmelerin aylık elektrik, su ve atık kayıtlarını çevrimdışı doğrulayan,
 JSON veya Markdown özet üreten küçük bir araç.
@@ -15,8 +15,8 @@ Bu komutlar için Python **3.11 veya üzeri** ve Git gerekir. Depoyu indirip ara
 doğrudan çalıştırın; Python paketi kurmak gerekmez:
 
 ```sh
-git clone https://github.com/No3214/resource-ledger.git
-cd resource-ledger
+git clone https://github.com/creativedictatr/meterfolio.git
+cd meterfolio
 python3 resource_ledger.py examples/synthetic.csv --format markdown
 ```
 
@@ -95,8 +95,9 @@ kaydı dışarıda bırakacak dönemi reddeder. Mevcut rapor sınırları geçer
 - Aylık toplamlar yalnız **aynı metrik ve birimdeki kayıtları** toplar. Raporda
   kaç sahanın kayıt verdiği ve hangi bilinen sahaların eksik olduğu yazılır.
   Kısmi kayıt toplamı bütün işletmenin tüketim tahmini değildir.
-- Girdide hiç bulunmayan bir saha veya tarih aralığı dışındaki ay keşfedilemez.
-  Tamlık ifadesi yalnız girdide bilinen sahalar için geçerlidir.
+- CSV'de hiç bulunmayan sahalar ancak `--expect-site` ile açıkça eklenirse bilinir.
+  Girdi aralığının dışındaki aylar için `--period` kullanılır. Tamlık, gözlenen ve
+  açıkça beklenen saha/ay kapsamıyla sınırlıdır.
 - Normalleştirme `miktar / faaliyet sayısı` hesabıdır. Pozitif payda gerekir.
   Faaliyet eksikse `activity_not_provided`, sıfırsa `zero_activity_count`, ölçüm
   eksikse `missing_measurement` nedeni ile normalleştirilmiş değer `null` olur.
@@ -135,7 +136,7 @@ python3 -m unittest discover -s tests -v
 Testler standart Python kütüphanesini kullanır. Repodaki beklenen örnek raporlar
 gerçek CLI çıktısıyla karşılaştırılır; boş şablon ve yinelenen kayıt denemesi de
 kontrol edilir. CI referans dosyalarını yeniden üretmez. Geliştiriciler ayrıca
-[isteğe bağlı depo sözleşmesini](contracts/README.md) Repo Contract Check ile
+[isteğe bağlı depo sözleşmesini](contracts/README.md) Filepact ile
 çalıştırabilir. CI, Linux'ta Python 3.11–3.15;
 Windows ve macOS'ta Python 3.12 ile çalışır. Ayrı bir Python 3.11 işi wheel
 paketini temiz bir sanal ortama kurar, kurulu komutları kaynak klasörünün dışında
@@ -143,4 +144,22 @@ paketini temiz bir sanal ortama kurar, kurulu komutları kaynak klasörünün d�
 bütün platform testleri ve paket işi başarılıysa geçer. PyPI'ye paket yayımlanmadı.
 
 Katkı için [CONTRIBUTING.md](CONTRIBUTING.md), güvenlik için
-[SECURITY.md](SECURITY.md). Lisans: [MIT](LICENSE). No3214 tarafından geliştirilir.
+[SECURITY.md](SECURITY.md). Lisans: [MIT](LICENSE). Yunuscan Oruk tarafından geliştirilir.
+
+## Kurulu komut adı
+
+Sanal ortamda `python -m pip install .` sonrasında `meterfolio` komutu kullanılabilir.
+Eski `resource-ledger` komutu ve `resource_ledger` modülü uyumluluk için korunur.
+
+## Dosyada tamamen unutulmuş saha
+
+Bir saha CSV'de hiç görünmese de raporda yer almalıysa kullanın:
+
+```sh
+python3 resource_ledger.py examples/synthetic.csv --expect-site "Demo Annex" --period 2026-01 2026-03 --format markdown
+```
+
+Birden fazla saha için `--expect-site` seçeneğini tekrarlayın. Beklenen sahalar
+girdide görülen sahalara eklenir; eksik ölçümler sıfır sayılmaz. Ay aralığı
+girdiden belirlenir; daha geniş bir dönem için `--period` kullanılır. Girdide
+en az bir geçerli ölçüm bulunması gerekir.

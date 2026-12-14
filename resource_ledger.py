@@ -93,6 +93,13 @@ def _validate_month(month: str, label: str) -> None:
         raise ValidationError(f"{label}: invalid calendar month") from exc
 
 
+def _validate_site(site: str, label: str) -> None:
+    if not isinstance(site, str) or not 1 <= len(site) <= MAX_SITE or site != site.strip():
+        raise ValidationError(f"{label}: site must be 1–{MAX_SITE} characters without surrounding whitespace")
+    if any(unicodedata.category(char).startswith("C") for char in site):
+        raise ValidationError(f"{label}: site must not contain control or invisible formatting characters")
+
+
 def validate_csv(path: Path) -> list[dict]:
     """Read a bounded UTF-8 CSV. No network, subprocesses, or configuration execution."""
     with path.open("rb") as handle:
@@ -131,10 +138,7 @@ def validate_csv(path: Path) -> list[dict]:
             month = record["month"]
             _validate_month(month, f"record {row_number}")
             site = record["site"]
-            if not 1 <= len(site) <= MAX_SITE or site != site.strip():
-                _fail(row_number, f"site must be 1–{MAX_SITE} characters without surrounding whitespace")
-            if any(unicodedata.category(char).startswith("C") for char in site):
-                _fail(row_number, "site must not contain control or invisible formatting characters")
+            _validate_site(site, f"record {row_number}")
             metric, unit = record["metric"], record["unit"]
             if metric not in UNITS:
                 _fail(row_number, "metric must be electricity, water, or waste")
@@ -173,8 +177,11 @@ def _month_range(first: str, last: str) -> list[str]:
     return [f"{index // 12:04d}-{index % 12 + 1:02d}" for index in range(start, end + 1)]
 
 
-def summarize(records: list[dict], *, period: tuple[str, str] | None = None) -> dict:
-    """Group every known site/month; missing measurements remain null, never zero."""
+def summarize(records: list[dict], *, period: tuple[str, str] | None = None,
+              expected_sites: list[str] | None = None) -> dict:
+    """Group observed and explicitly expected sites; missing values remain null."""
+    if not records:
+        raise ValidationError("input has no data records")
     months_observed = sorted({record["month"] for record in records})
     first, last = months_observed[0], months_observed[-1]
     scope = "Only input sites and the inclusive first-to-last input month. Completeness outside this scope is unknown."
@@ -189,7 +196,14 @@ def summarize(records: list[dict], *, period: tuple[str, str] | None = None) -> 
         first, last = start, end
         scope = f"Only input sites, {first} through {last} inclusive. Completeness outside this scope is unknown."
     months = _month_range(first, last)
-    sites = sorted({record["site"] for record in records})
+    sites = {record["site"] for record in records}
+    if expected_sites:
+        for index, site in enumerate(expected_sites, start=1):
+            _validate_site(site, f"expected site {index}")
+            sites.add(site)
+        scope = (f"Only input and explicitly expected sites, {first} through {last} inclusive. "
+                 "Completeness outside this scope is unknown.")
+    sites = sorted(sites)
     if len(months) * len(sites) > MAX_ROWS:
         raise ValidationError(f"expanded site/month report exceeds {MAX_ROWS} periods")
     lookup = {(r["month"], r["site"], r["metric"]): r for r in records}
@@ -371,6 +385,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--format", choices=("json", "markdown"), default="json")
     parser.add_argument("--period", nargs=2, metavar=("START", "END"),
                         help="inclusive YYYY-MM bounds, which must cover every input month")
+    parser.add_argument("--expect-site", action="append", metavar="SITE",
+                        help="include a site even if all its measurements are missing; may be repeated")
     parser.add_argument("--output", type=Path, help="write to a file instead of standard output")
     parser.add_argument("--version", action="version", version=__version__)
     args = parser.parse_args(argv)
@@ -381,7 +397,7 @@ def main(argv: list[str] | None = None) -> int:
             if same_path or same_file:
                 raise ValidationError("output must not overwrite the input CSV")
         period = (args.period[0], args.period[1]) if args.period else None
-        report = summarize(validate_csv(args.input), period=period)
+        report = summarize(validate_csv(args.input), period=period, expected_sites=args.expect_site)
         output = render_json(report) if args.format == "json" else render_markdown(report)
     except ValidationError as exc:
         _diagnostic(f"validation error: {exc}")

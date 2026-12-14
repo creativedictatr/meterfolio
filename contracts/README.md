@@ -1,22 +1,22 @@
 # Optional repository contract / İsteğe bağlı depo sözleşmesi
 
 This is a maintainer example using
-[Repo Contract Check](https://github.com/No3214/repo-contract-check) against this
-public Resource Ledger checkout. It checks three package declarations and the
+[Filepact](https://github.com/creativedictatr/filepact) against this
+public Meterfolio checkout. It checks three package declarations and the
 presence of six files. It does not execute project commands or discover other
-repositories. Resource Ledger's normal CSV/report commands need no checker.
+repositories. Meterfolio's normal CSV/report commands need no checker.
 
 ## Run the nine checks
 
-Install Repo Contract Check from a local source checkout using its
-[installation instructions](https://github.com/No3214/repo-contract-check#quickstart).
+Install Filepact from a local source checkout using its
+[installation instructions](https://github.com/creativedictatr/filepact#quickstart).
 No package has been published to PyPI. The checker used for this recipe is
-[commit d1d548e](https://github.com/No3214/repo-contract-check/commit/d1d548efc95d986d4709ea6cf5c3f65820da821e),
+[commit d1d548e](https://github.com/creativedictatr/filepact/commit/d1d548efc95d986d4709ea6cf5c3f65820da821e),
 version `0.1.0`; record its commit as well as its version when repeating the demo.
 Downloading source or build dependencies may need a network connection. The
 installed check below reads local files only.
 
-With the checker's virtual environment active, run from the **Resource Ledger
+With the checker's virtual environment active, run from the **Meterfolio
 repository root**:
 
 ```sh
@@ -25,7 +25,7 @@ repo-contract-check --version
 repo-contract-check check contracts/repository.json --roots contracts/roots.example.json --format json
 ```
 
-Record the first command's output as the target Resource Ledger commit. Local
+Record the first command's output as the target Meterfolio commit. Local
 uncommitted edits are part of the files checked; a commit ID alone does not record
 them. For a reproducible demonstration, use a clean checkout. The checker does
 not inspect Git status or revisions itself.
@@ -75,13 +75,13 @@ values; aliases and rule IDs remain visible. `reports/` is ignored by Git.
 ## Türkçe kullanım ve sınırlar
 
 Bu, geliştiricinin iki public aracı birlikte kullanabileceği isteğe bağlı bir
-örnektir. Repo Contract Check'i kendi kaynak kurulum yönergesiyle kurup sanal
-ortamını etkinleştirin. Üstteki komutları **Resource Ledger kök klasöründe**
+örnektir. Filepact'i kendi kaynak kurulum yönergesiyle kurup sanal
+ortamını etkinleştirin. Üstteki komutları **Meterfolio kök klasöründe**
 çalıştırın. Denenen checker commit'i `d1d548efc95d986d4709ea6cf5c3f65820da821e`;
 yalnız `0.1.0` sürüm numarası aynı kodun kullanıldığını kanıtlamaz. Kaynak indirme
 ile yerel kontrol ayrı adımlardır; kurulu denetleyici yerel dosyaları okur.
 
-`git rev-parse HEAD` ile hedef Resource Ledger commit'ini kaydedin. Tekrarlanabilir
+`git rev-parse HEAD` ile hedef Meterfolio commit'ini kaydedin. Tekrarlanabilir
 gösterim için temiz checkout kullanın; kaydedilmemiş değişiklikler de kontrol
 edilen dosyalara dahildir. Denetleyici Git durumunu kendisi doğrulamaz.
 
